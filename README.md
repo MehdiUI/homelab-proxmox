@@ -182,11 +182,11 @@ Les captures suivantes sont disponibles dans le dossier `captures/` :
 
 - `captures/proxmox-dashboard.png` — Vue d'ensemble des VM
 - `captures/ad-users.png` — Utilisateurs et groupes Active Directory
-- `captures/gpo-config.png` — Configuration d'une GPO
+- `captures/gpo-lecteur-mappe.png` — Lecteur réseau mappé
 - `captures/pfsense-rules.png` — Règles de filtrage pfSense
-- `captures/wireguard-vpn.png` — Configuration VPN WireGuard
 - `captures/zabbix-dashboard.png` — Dashboard de supervision
-- `captures/wireshark-capture.png` — Analyse de trafic Wireshark
+- `captures/wireshark-http.png` — Analyse d'une requête HTTP
+- `captures/wireshark-vlan-block.png` — Vérification du blocage entre VLAN
 
 ---
 
