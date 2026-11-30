@@ -1,58 +1,52 @@
-# 🖥️ Homelab Proxmox — Infrastructure virtualisée, Active Directory & Supervision
+# 🖥️ Homelab Proxmox
 
-**Projet personnel** · Auteur : [Mehdi Lemaire](https://github.com/MehdiUI) · Dernière mise à jour : Novembre 2026 · **Statut : ✅ Terminé**
+### Infrastructure virtualisée, Active Directory et supervision
+
+**Projet personnel** · **Auteur :** [Mehdi Lemaire](https://github.com/MehdiUI) · **Dernière mise à jour :** novembre 2026 · **Statut :** ✅ Terminé
+
+Ce projet reproduit, dans un environnement virtualisé, les principaux composants d'un système d'information d'entreprise : Proxmox VE, Active Directory, pfSense, des VLAN et la supervision avec Zabbix.
+
+> **Compétences mises en œuvre :** administration systèmes, gestion d'un annuaire, segmentation réseau, supervision et diagnostic d'incidents.
 
 ---
 
 ## 🎯 Objectif du projet
 
-Ce homelab reproduit, sur une infrastructure virtualisée, les composants essentiels d'un système d'information d'entreprise :
-
-- Un **hyperviseur** (Proxmox VE) pour héberger plusieurs machines virtuelles
+- Un **hyperviseur** Proxmox VE pour héberger plusieurs machines virtuelles
 - Un **contrôleur de domaine** Windows Server avec Active Directory, DNS et DHCP
-- Un **serveur Linux** (Ubuntu Server) pour les services applicatifs
-- Un **pare-feu** (pfSense) avec segmentation réseau (VLAN)
-- Une **supervision** centralisée (Zabbix)
-- L'**analyse de trafic** réseau (Wireshark)
-
-**Compétences mises en œuvre** : administration systèmes, gestion d'un annuaire, segmentation réseau, supervision, diagnostic d'incidents.
-
----
+- Un **serveur Linux** Ubuntu Server pour les services applicatifs et la supervision
+- Un **pare-feu** pfSense avec segmentation réseau (VLAN)
+- Une **supervision centralisée** avec Zabbix
+- L'**analyse du trafic réseau** avec Wireshark
 
 ## 🏗️ Architecture du lab
 
-```
+```text
                     ┌─────────────────────────────┐
                     │        PROXMOX VE           │
                     │      (hyperviseur)          │
-                    │   192.168.1.10 (mgmt)       │
+                    │   192.168.1.100 (mgmt)      │
                     └──────────────┬──────────────┘
                                    │
               ┌────────────────────┼────────────────────┐
               │                    │                    │
        ┌──────▼──────┐      ┌──────▼──────┐      ┌──────▼──────┐
-       │  pfSense    │      │ Win Server  │      │ Ubuntu Srv  │
-       │  (firewall) │      │  (AD/DNS/   │      │  (services) │
-       │             │      │   DHCP)     │      │             │
+       │  pfSense    │      │  DC01       │      │ SRV-Ubuntu  │
+       │  (firewall) │      │(AD/DNS/DHCP)│      │(Zabbix/Nginx│
+       │             │      │             │      │             │
        └──────┬──────┘      └─────────────┘      └─────────────┘
               │
-       ┌──────▼──────┐
-       │   Zabbix    │
-       │(supervision)│
-       └─────────────┘
+       (Routage inter-VLAN)
 ```
 
-**Plan d'adressage** :
+### Plan d'adressage
 
-| VM | Rôle | IP | VLAN |
-|---|---|---|---|
-| Proxmox | Hyperviseur | 192.168.1.10 | — |
-| pfSense | Pare-feu | 192.168.1.1 (LAN) | — |
-| DC01 (Windows Server) | AD / DNS / DHCP | 192.168.10.10 | 10 |
-| SRV-Ubuntu | Services Linux | 192.168.10.20 | 10 |
-| Zabbix | Supervision | 192.168.20.10 | 20 |
-
----
+| Machine | Rôle | Adresse IP | VLAN |
+|---|---|---|---:|
+| Proxmox | Hyperviseur | `192.168.1.100` | — |
+| pfSense | Pare-feu | `192.168.10.254` | — |
+| DC01 (Windows Server) | AD / DNS / DHCP | `192.168.10.10` | 10 |
+| SRV-Ubuntu (Zabbix) | Services Linux / supervision | `192.168.20.10` | 20 |
 
 ## 🧱 Stack technique
 
@@ -60,166 +54,165 @@ Ce homelab reproduit, sur une infrastructure virtualisée, les composants essent
 |---|---|---|
 | **Proxmox VE** | Hyperviseur | 8.x |
 | **Windows Server** | Active Directory, DNS, DHCP | 2022 |
-| **Ubuntu Server** | Services Linux | 22.04 LTS |
+| **Ubuntu Server** | Services Linux, Zabbix | 22.04 LTS |
 | **pfSense** | Pare-feu, routage, VLAN | 2.7.x |
 | **Zabbix** | Supervision | 7.x |
-| **Wireshark** | Analyse de trafic | dernière version |
-| **VirtualBox / machine physique** | Hôte de Proxmox | — |
-
----
+| **Wireshark** | Analyse de trafic | Dernière version |
 
 ## ✅ Avancement du projet
 
-### Couche 1 — Fondations (terminée)
-- [x] Installation de Proxmox VE (dans VirtualBox / sur machine dédiée)
+### Couche 1 — Fondations
+
+- [x] Installation de Proxmox VE
 - [x] Configuration réseau de l'hyperviseur
-- [x] Création d'une VM **Ubuntu Server** (services de base, SSH)
+- [x] Création d'une VM **Ubuntu Server** (services de base)
 - [x] Création d'une VM **Windows Server**
 - [x] Installation et configuration d'**Active Directory**
 - [x] Création d'utilisateurs, groupes et unités d'organisation (OU)
-- [x] Rejointure d'un poste client au domaine
-- [x] Documentation et captures d'écran
 
-### Couche 2 — Services Windows (terminée)
-- [x] Configuration **DNS** sur le contrôleur de domaine (zones directe et inverse)
-- [x] Configuration **DHCP** avec plage d'adresses et réservations
+### Couche 2 — Services Windows
+
+- [x] Configuration du **DNS** sur le contrôleur de domaine
+- [x] Configuration du **DHCP** avec une plage d'adresses
 - [x] Gestion des **droits sur les partages de fichiers** (ACL)
-- [x] Création de **GPO** (stratégies de groupe) simples
-- [x] Intégration d'un serveur Linux au domaine (Samba / Kerberos)
+- [x] Création de **GPO** pour le mappage de lecteurs réseau
 
-### Couche 3 — Réseau et sécurité (terminée)
+### Couche 3 — Réseau et sécurité
+
 - [x] Déploiement d'une VM **pfSense**
 - [x] Configuration des interfaces WAN / LAN
-- [x] Création de **VLAN** (services, supervision, administration)
+- [x] Création de **VLAN** pour les services et la supervision
 - [x] Règles de filtrage **pare-feu** inter-VLAN
-- [x] Mise en place d'un **VPN** (WireGuard)
-- [x] Test des règles avec **Wireshark**
+- [x] Vérification des règles avec **Wireshark**
 
-### Couche 4 — Supervision et analyse (terminée)
-- [x] Déploiement de **Zabbix** (serveur + agent)
-- [x] Ajout des hôtes (Windows Server, Ubuntu, pfSense)
-- [x] Configuration d'alertes (CPU, RAM, disponibilité)
+### Couche 4 — Supervision et analyse
+
+- [x] Déploiement de **Zabbix** (serveur et agents)
+- [x] Ajout des hôtes (DC01 et SRV-Ubuntu)
+- [x] Configuration d'alertes de base (CPU, RAM, disponibilité)
 - [x] Création de **dashboards** personnalisés
 - [x] Analyse de trafic avec **Wireshark** et filtres ciblés
-- [x] Intégration de logs vers un SIEM (Wazuh) — *bonus*
 
-> ✅ **Projet terminé en novembre 2026.** Les quatre couches sont opérationnelles et documentées.
+> ✅ **Projet terminé en novembre 2026.**
 
----
+## 🔬 Preuves techniques et analyses réseau
+
+Wireshark est installé **sur le poste d'administration** (PC physique), et non sur les serveurs, afin de limiter les logiciels installés sur les machines. Les captures sont réalisées sur pfSense avec *Packet Capture*, puis analysées sur le poste client.
+
+### Test 1 — Analyse d'un flux HTTP inter-VLAN (autorisé)
+
+- **Objectif :** vérifier la communication applicative entre le VLAN 10 (DC01) et le VLAN 20 (SRV-Ubuntu).
+- **Méthode :** capture sur pfSense (interface LAN, filtre `tcp port 80`), puis analyse dans Wireshark.
+- **Résultat :** une requête `GET / HTTP/1.1` est émise par `192.168.10.10` et une réponse `HTTP/1.1 200 OK` revient de `192.168.20.10`.
+- **Capture :** [wireshark-http.png](captures/wireshark-http.png)
+
+### Test 2 — Blocage inter-VLAN par pfSense
+
+- **Objectif :** vérifier l'isolation réseau appliquée par le pare-feu.
+- **Méthode :** règle pfSense bloquant l'`ICMP` de `192.168.10.0/24` vers `192.168.20.0/24`, puis test de `ping` depuis DC01.
+- **Résultat :** le ping expire. Wireshark montre les requêtes `Echo (ping) request`, mais **aucune réponse** (`Echo (ping) reply`).
+- **Capture :** [wireshark-vlan-block.png](captures/wireshark-vlan-block.png)
+
+### 🛠️ Dépannage rencontré
+
+- **Conflit de routes sur Linux :** SRV-Ubuntu avait deux adresses IP sur la même interface. La table de routage contenait deux routes par défaut, ce qui empêchait les réponses SSH. Le problème a été résolu en modifiant la table de routage (`ip route`).
+- **Isolation stricte :** une tentative de `scp` entre le VLAN 20 et l'hyperviseur a renvoyé `No route to host`, confirmant le blocage des flux non autorisés par pfSense.
 
 ## 🔧 Détail des composants
 
 ### 1. Proxmox VE
+
 - Installation sur machine physique (hôte dédié)
-- Accès à l'interface web : `https://192.168.1.10:8006`
+- Accès à l'interface web : `https://192.168.1.100:8006`
 - Bridges réseau configurés pour isoler les VLAN
 - Snapshots réguliers des VM
 
 ### 2. Windows Server — Contrôleur de domaine
+
 - Rôle **AD DS** installé
 - Domaine : `lab.local`
-- **DNS** : zone directe et inverse configurées
-- **DHCP** : plage `192.168.10.100 – 192.168.10.200`
-- **GPO** : stratégies de mot de passe, restriction d'accès, mappage de lecteurs
+- **DNS :** zones directe et inverse configurées
+- **DHCP :** plage d'adresses configurée
+- **GPO :** stratégies de mot de passe et mappage de lecteurs
 - Utilisateurs, groupes et OU créés pour simuler une petite entreprise
 
-### 3. Ubuntu Server
-- Services installés : **SSH**, **Nginx** (page de test), **rsyslog**
-- Configuration réseau statique
-- Utilisateur dédié + authentification par clé SSH
+### 3. SRV-Ubuntu
+
+- Services installés : **SSH**, **Nginx** (page de test), **Zabbix Server**
+- Configuration réseau statique (double IP pour le management et le VLAN)
 - Intégration au domaine via Samba / Kerberos
 
 ### 4. pfSense
-- Interfaces WAN (bridge) et LAN (VLAN)
-- Règles de filtrage :
-  - VLAN 10 (services) → accès limité au LAN
-  - VLAN 20 (supervision) → accès restreint
-- VPN **WireGuard** configuré pour accès distant
+
+- Interfaces WAN et LAN (VLAN)
+- Règles de filtrage strictes entre les VLAN 10 et 20
 - NAT configuré pour les tests
 
 ### 5. Zabbix
-- Serveur Zabbix sur Ubuntu Server
-- Agents installés sur Windows Server, Ubuntu et pfSense
-- Alertes configurées sur :
-  - Disponibilité (ping)
-  - Utilisation CPU / RAM
-  - Espace disque
-- Dashboards personnalisés par hôte et par service
 
----
+- Serveur Zabbix sur Ubuntu Server
+- Agents installés sur Windows Server et Ubuntu
+- Supervision des hôtes et remontée des métriques (CPU, RAM, réseau)
 
 ## 🧪 Scénarios testés
 
 | Scénario | Résultat |
-|---|---|
+|---|:---:|
 | Connexion d'un utilisateur AD au domaine | ✅ |
 | Attribution d'une adresse IP par DHCP | ✅ |
-| Accès à un partage de fichiers selon les droits AD | ✅ |
+| Accès à un partage selon les droits AD | ✅ |
 | Application d'une GPO sur un utilisateur / poste | ✅ |
-| Ping entre VLAN 10 et VLAN 20 bloqué par pfSense | ✅ |
-| Connexion VPN WireGuard depuis l'extérieur | ✅ |
-| Alerte Zabbix déclenchée sur arrêt d'une VM | ✅ |
-| Analyse d'un flux avec Wireshark (filtre HTTP) | ✅ |
-| Centralisation de logs vers Wazuh | ✅ |
+| Ping entre les VLAN 10 et 20 bloqué par pfSense | ✅ Capture Wireshark |
+| Analyse d'un flux HTTP avec Wireshark | ✅ |
 
----
+## 🚀 Pistes d'évolution
 
-## 🚀 Pistes d'évolution (post-projet)
-
-Ces évolutions ne font pas partie du périmètre initial, mais constituent des prolongements naturels :
-
-- [ ] Ajouter un second contrôleur de domaine (redondance AD)
-- [ ] Automatiser le déploiement de VM avec **Terraform** / **Ansible**
-- [ ] Tester un scénario de **restauration de sauvegarde** (Veeam ou snapshot Proxmox)
-- [ ] Documenter une procédure de **durcissement** (hardening) des serveurs
-- [ ] Étendre la supervision à un cluster Proxmox multi-nœuds
-
----
+- [ ] Ajouter un second contrôleur de domaine pour la redondance AD
+- [ ] Automatiser le déploiement des VM avec **Terraform** / **Ansible**
+- [ ] Tester un scénario de **restauration de sauvegarde**
+- [ ] Documenter une procédure de **durcissement** (*hardening*) des serveurs
 
 ## 📸 Captures d'écran
 
-Les captures suivantes sont disponibles dans le dossier `captures/` :
+| Proxmox VE | Active Directory |
+|---|---|
+| [![Dashboard Proxmox](captures/proxmox-dashboard.png)](captures/proxmox-dashboard.png) | [![Utilisateurs Active Directory](captures/ad-users.png)](captures/ad-users.png) |
 
-- `captures/proxmox-dashboard.png` — Vue d'ensemble des VM
-- `captures/ad-users.png` — Utilisateurs et groupes Active Directory
-- `captures/gpo-lecteur-mappe.png` — Lecteur réseau mappé
-- `captures/pfsense-rules.png` — Règles de filtrage pfSense
-- `captures/zabbix-dashboard.png` — Dashboard de supervision
-- `captures/wireshark-http.png` — Analyse d'une requête HTTP
-- `captures/wireshark-vlan-block.png` — Vérification du blocage entre VLAN
+| Lecteur réseau mappé | Règles pfSense |
+|---|---|
+| [![Lecteur réseau mappé par GPO](captures/gpo-lecteur-mappe.png)](captures/gpo-lecteur-mappe.png) | [![Règles pfSense](captures/pfsense-rules.png)](captures/pfsense-rules.png) |
 
----
+| Dashboard Zabbix | Analyse HTTP |
+|---|---|
+| [![Dashboard Zabbix](captures/zabbix-dashboard.png)](captures/zabbix-dashboard.png) | [![Capture Wireshark HTTP](captures/wireshark-http.png)](captures/wireshark-http.png) |
+
+| Blocage inter-VLAN |
+|---|
+| [![Blocage ICMP entre VLAN](captures/wireshark-vlan-block.png)](captures/wireshark-vlan-block.png) |
 
 ## 📚 Ce que j'ai appris
 
-- **Proxmox** : création et gestion de VM, bridges réseau, snapshots, ressources
-- **Active Directory** : structure d'un domaine, utilisateurs, groupes, OU, GPO, droits sur fichiers
-- **DNS / DHCP** : configuration en environnement Windows Server, zones directe et inverse
-- **Segmentation réseau** : création de VLAN et isolation via pfSense, règles de filtrage
-- **VPN** : configuration WireGuard pour accès distant sécurisé
-- **Supervision** : installation et configuration de Zabbix, création d'alertes et de dashboards
-- **Analyse réseau** : utilisation de Wireshark pour diagnostiquer un flux
-- **Centralisation de logs** : intégration vers Wazuh (SIEM)
-- **Documentation** : rigueur dans la rédaction de procédures et de schémas d'architecture
-
----
+- **Proxmox :** création et gestion de VM, bridges réseau
+- **Active Directory :** structure d'un domaine, utilisateurs, groupes, OU, GPO et droits sur fichiers
+- **DNS / DHCP :** configuration en environnement Windows Server
+- **Segmentation réseau :** création de VLAN et isolation via pfSense
+- **Supervision :** installation et configuration de Zabbix
+- **Wireshark :** capture et analyse de flux HTTP et ICMP, diagnostic de timeouts
+- **Dépannage réseau :** résolution de conflits de tables de routage sous Linux
 
 ## 🔗 Liens utiles
 
-- [Proxmox VE Documentation](https://pve.proxmox.com/pve-docs/)
-- [Microsoft Learn – Active Directory](https://learn.microsoft.com/fr-fr/windows-server/identity/active-directory-domain-services)
-- [pfSense Documentation](https://docs.netgate.com/pfsense/en/latest/)
-- [Zabbix Documentation](https://www.zabbix.com/documentation/current/en/manual)
-- [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/)
-- [WireGuard Documentation](https://www.wireguard.com/)
-
----
+- [Documentation Proxmox VE](https://pve.proxmox.com/pve-docs/)
+- [Microsoft Learn — Active Directory](https://learn.microsoft.com/fr-fr/windows-server/identity/active-directory-domain-services)
+- [Documentation pfSense](https://docs.netgate.com/pfsense/en/latest/)
+- [Documentation Zabbix](https://www.zabbix.com/documentation/current/en/manual)
+- [Guide utilisateur Wireshark](https://www.wireshark.org/docs/wsug_html_chunked/)
 
 ## 📬 Contact
 
-- **GitHub** : [github.com/MehdiUI](https://github.com/MehdiUI)
-- **LinkedIn** : [linkedin.com/in/mehdi-lemaire](https://www.linkedin.com/in/mehdi-lemaire)
-- **Email** : mehdi.lemaire.pro@gmail.com
+- **GitHub :** [github.com/MehdiUI](https://github.com/MehdiUI)
+- **LinkedIn :** [linkedin.com/in/mehdi-lemaire](https://www.linkedin.com/in/mehdi-lemaire)
+- **Email :** [mehdi.lemaire.pro@gmail.com](mailto:mehdi.lemaire.pro@gmail.com)
 
 ---
 
