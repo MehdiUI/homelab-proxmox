@@ -211,7 +211,7 @@ Wireshark est installé **sur le poste d'administration** (PC physique), et non 
 ## 📬 Contact
 
 - **GitHub :** [github.com/MehdiUI](https://github.com/MehdiUI)
-- **LinkedIn :** [linkedin.com/in/mehdi-lemaire](https://www.linkedin.com/in/mehdi-lemaire)
+- **LinkedIn :** [linkedin.com/in/mehdi-lemaire](https://www.linkedin.com/in/mehdi-lemaire-14111a231/)
 - **Email :** [mehdi.lemaire.pro@gmail.com](mailto:mehdi.lemaire.pro@gmail.com)
 
 ---
