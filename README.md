@@ -216,4 +216,4 @@ Wireshark est installé **sur le poste d'administration** (PC physique), et non 
 
 ---
 
-> Projet réalisé dans le cadre de ma recherche d'alternance en **Licence Cybersécurité (Ynov Campus)** — objectif : consolider mes compétences en administration systèmes et réseaux, supervision et sécurité.
+Projet réalisé dans le cadre de ma recherche d'alternance en Bachelor 3 Cybersécurité, IA & Dév (option Cybersécurité & Cloud Computing) à l'IPSSI — objectif : consolider mes compétences en administration systèmes et réseaux, supervision et sécurité.
